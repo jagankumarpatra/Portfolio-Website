@@ -1,5 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
-import { getCaseStudy } from "@/lib/content";
+import { getCaseStudies, getCaseStudy } from "@/lib/content";
+
+export function generateStaticParams() {
+  return getCaseStudies().map(({ slug }) => ({ slug }));
+}
 
 type Params = Promise<{ slug: string }>;
 

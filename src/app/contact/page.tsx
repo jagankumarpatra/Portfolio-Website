@@ -1,3 +1,4 @@
+import { resumePath } from "@/lib/public-assets";
 import type { Metadata } from "next";
 import CopyButton from "@/components/CopyButton";
 import TrackedLink from "@/components/TrackedLink";
@@ -33,7 +34,7 @@ export default function ContactPage() {
       sub: "github.com/jagankumarpatra",
       primary: false,
     },
-    { href: "/resume.pdf", icon: <FileText className="h-5 w-5" />, label: "Download résumé", sub: `PDF · Last updated ${site.resumeUpdated}`, primary: false, download: true },
+    { href: resumePath, icon: <FileText className="h-5 w-5" />, label: "Download résumé", sub: `PDF · Last updated ${site.resumeUpdated}`, primary: false, download: true },
   ];
 
   return (

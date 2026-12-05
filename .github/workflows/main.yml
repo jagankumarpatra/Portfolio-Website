@@ -1,5 +1,5 @@
 
-name: Deploy POrtfolio Design Website
+name: Build and deploy portfolio to Pages
 
 on:
   push:
@@ -30,12 +30,31 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build static portfolio
+        env:
+          PORTFOLIO_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          npm run build
+          test -s out/index.html
+          test -s out/resume.pdf
+          test -d out/_next/static
 
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: out
 
       - name: Deploy website
         id: deployment

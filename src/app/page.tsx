@@ -1,3 +1,4 @@
+import { resumePath } from "@/lib/public-assets";
 import Link from "next/link";
 import { ArrowRight, Download } from "lucide-react";
 import SignalLab from "@/components/SignalLab";
@@ -28,7 +29,7 @@ export default function Home() {
           <p className="hero-intro">I build the systems behind call intelligence, public APIs and usage metering at Runo.</p>
           <div className="hero-actions">
             <Link className="hero-primary" href="/projects">Explore my work <ArrowRight size={17} /></Link>
-            <TrackedLink href="/resume.pdf" download event="resume_download" className="hero-secondary"><Download size={16} /> Résumé</TrackedLink>
+            <TrackedLink href={resumePath} download event="resume_download" className="hero-secondary"><Download size={16} /> Résumé</TrackedLink>
           </div>
           <p className="hero-meta">{metrics.prs_merged} merged PRs <span> / </span> {metrics.repositories} backend repositories</p>
         </div>

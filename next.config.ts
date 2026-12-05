@@ -1,13 +1,16 @@
 import type { NextConfig } from "next";
 
+const pages = process.env.PORTFOLIO_PAGES === "true";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   distDir: process.env.PORTFOLIO_NEXT_DIST_DIR || ".next",
   // Windows local builds use next start. Linux container builds use standalone output.
-  output: process.platform === "win32" ? undefined : "standalone",
+  output: pages ? "export" : process.platform === "win32" ? undefined : "standalone",
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
+  trailingSlash: pages,
   outputFileTracingRoot: process.cwd(),
-  async headers() {
+  headers: pages ? undefined : async () => {
     return [
       {
         source: "/resume.pdf",

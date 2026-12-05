@@ -78,6 +78,12 @@ repository.
 
 ## Deploy
 
+For GitHub Pages, select **Settings → Pages → Build and deployment → Source → GitHub Actions**
+in the repository. A push to `main` or a manual workflow run builds the static portfolio
+and publishes `out/`. The workflow reads the repository base path from GitHub Pages.
+Portfolio Q&A uses local answers on Pages. Model-generated replies require a deployment
+that runs the Next.js API endpoint.
+
 Import this repository into Vercel and keep the framework preset as **Next.js**. Set
 `NEXT_PUBLIC_SITE_URL` to the production URL in the Vercel project environment variables.
 `SHOW_DRAFTS` should be unset or set to `false`. Every production deployment runs the normal

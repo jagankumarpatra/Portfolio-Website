@@ -1,5 +1,6 @@
 "use client";
 
+import { resumePath } from "@/lib/public-assets";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -98,7 +99,7 @@ export default function Header({ name, tagline = "Backend engineer", github, sea
         <div className="flex items-center gap-1">
           {github && <a href={github} target="_blank" rel="noopener noreferrer" className="hidden rounded-md px-2.5 py-2 text-sm text-muted hover:text-accent xl:inline-flex">GitHub</a>}
           <Link href="/contact" className="hidden rounded-md px-2.5 py-2 text-sm text-muted hover:text-accent sm:inline-flex">Contact</Link>
-          <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="button-accent hidden rounded-md px-3 py-2 text-sm font-medium hover:opacity-90 sm:inline-flex">Résumé</a>
+          <a href={resumePath} target="_blank" rel="noopener noreferrer" className="button-accent hidden rounded-md px-3 py-2 text-sm font-medium hover:opacity-90 sm:inline-flex">Résumé</a>
           <button
             ref={buttonRef}
             type="button"

@@ -1,3 +1,4 @@
+import { resumePath } from "@/lib/public-assets";
 import type { Metadata } from "next";
 import TrackOnMount from "@/components/TrackOnMount";
 import TrackedLink from "@/components/TrackedLink";
@@ -20,7 +21,7 @@ export default function CvPage() {
           <p className="mt-1 font-mono text-sm text-muted">Résumé last updated: {site.resumeUpdated}</p>
         </div>
         <TrackedLink
-          href="/resume.pdf"
+          href={resumePath}
           download
           event="cv_download"
           className="rounded-lg bg-brand px-5 py-3 text-sm font-medium text-white hover:opacity-90"
@@ -28,9 +29,9 @@ export default function CvPage() {
           Download résumé
         </TrackedLink>
       </div>
-      <object data="/resume.pdf#view=FitH" type="application/pdf" aria-label="Résumé preview" className="h-[75vh] w-full rounded-lg border border-line bg-card">
+      <object data={`${resumePath}#view=FitH`} type="application/pdf" aria-label="Résumé preview" className="h-[75vh] w-full rounded-lg border border-line bg-card">
         <p className="p-4">
-          Your browser cannot preview PDFs. <a href="/resume.pdf" className="text-link underline">Open the résumé</a>.
+          Your browser cannot preview PDFs. <a href={resumePath} className="text-link underline">Open the résumé</a>.
         </p>
       </object>
     </div>

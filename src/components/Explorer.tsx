@@ -38,7 +38,7 @@ function useIsMobile() {
 
 export default function Explorer({ systems }: { systems: ExplorerSystem[] }) {
   const params = useSearchParams();
-  const deepNode = params.get("node");
+  const deepNode = params?.get("node");
   const initial = useMemo(() => {
     if (!deepNode) return null;
     const owner = systems.find((s) => s.nodes.some((n) => n.id === deepNode));
