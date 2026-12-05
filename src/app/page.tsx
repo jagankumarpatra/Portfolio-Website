@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Download, Mail } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
+import SignalLab from "@/components/SignalLab";
 import AICompact from "@/components/AICompact";
 import PersonJsonLd from "@/components/JsonLd";
 import RequestFlow from "@/components/RequestFlow";
 import TrackedLink from "@/components/TrackedLink";
 import { getCaseStudies, getMetrics, getQA, getSite } from "@/lib/content";
-import { buildMailto } from "@/lib/site";
 import { getSkills } from "@/lib/portfolio";
 
 export default function Home() {
@@ -16,57 +16,23 @@ export default function Home() {
   const suggestions = getQA()
     .filter((entry) => ["q08", "q15", "q06"].includes(entry.id))
     .map((entry) => entry.question);
-  const { href: mailto } = buildMailto();
 
   return (
     <div className="editorial-page space-y-20 pb-8">
       <PersonJsonLd />
 
-      <section className="grid gap-10 border-b border-line pb-12 pt-8 md:grid-cols-[minmax(0,1fr)_280px] md:items-end md:gap-14 md:pb-16 md:pt-14">
-        <div className="space-y-6">
-          <p className="eyebrow">{site.statusPill}</p>
-          <div className="space-y-4">
-            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-fg md:text-6xl">
-              Backend systems, built for the path from idea to production.
-            </h1>
-            <p className="prose-copy text-lg text-muted">
-              I&apos;m Jagan, a backend engineer working in Node.js, TypeScript and AWS.
-              At Runo, my work spans public APIs, AI-assisted workflows, usage metering
-              and production follow-through.
-            </p>
-            <p className="prose-copy text-base text-muted">
-              I work from the request contract and data model through cross-repository
-              implementation, QA and release fixes—not just the happy path.
-            </p>
+      <section className="signal-hero">
+        <div>
+          <p className="signal-kicker"><i /> Backend engineer · Runo</p>
+          <h1>Jagan Kumar<br /><em>Patra.</em></h1>
+          <p className="hero-intro">I build the systems behind call intelligence, public APIs and usage metering at Runo.</p>
+          <div className="hero-actions">
+            <Link className="hero-primary" href="/projects">Explore my work <ArrowRight size={17} /></Link>
+            <TrackedLink href="/resume.pdf" download event="resume_download" className="hero-secondary"><Download size={16} /> Résumé</TrackedLink>
           </div>
-          <div className="flex flex-wrap gap-3 pt-1">
-            {featured && (
-              <Link href={`/projects/${featured.slug}`} className="button-accent inline-flex min-h-11 items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-opacity hover:opacity-90">
-                Read the case study <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-            <TrackedLink href="/resume.pdf" download event="resume_download" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-card px-4 py-3 text-sm font-medium text-fg hover:border-accent">
-              <Download className="h-4 w-4" /> Résumé
-            </TrackedLink>
-            <TrackedLink href={mailto} event="contact_click" className="inline-flex min-h-11 items-center gap-2 px-3 py-3 text-sm font-medium text-muted hover:text-accent">
-              <Mail className="h-4 w-4" /> Contact
-            </TrackedLink>
-          </div>
+          <p className="hero-meta">{metrics.prs_merged} merged PRs <span> / </span> {metrics.repositories} backend repositories</p>
         </div>
-
-        <aside aria-label="Evidence at a glance" className="paper-surface grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-1">
-          <div className="bg-card p-5">
-            <p className="font-mono text-3xl font-semibold tabular-nums text-fg">{metrics.prs_merged}</p>
-            <p className="mt-1 text-sm font-medium text-fg">merged PRs counted</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted">Across {metrics.repositories} repositories · release promotions excluded</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">Local merge history · mostly my commits</p>
-          </div>
-          <div className="bg-card p-5">
-            <p className="font-mono text-3xl font-semibold tabular-nums text-fg">{metrics.prs_ai_api}</p>
-            <p className="mt-1 text-sm font-medium text-fg">PRs on the featured API</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted">Across {metrics.repositories_ai_api} repositories</p>
-          </div>
-        </aside>
+        <SignalLab />
       </section>
 
       {featured && (
@@ -99,6 +65,33 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section aria-labelledby="more-work" className="space-y-6">
+        <div className="space-y-2">
+          <p className="eyebrow">More work at Runo</p>
+          <h2 id="more-work" className="text-3xl font-semibold tracking-tight text-fg">From permissions to production insights</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <article className="paper-surface p-5">
+            <p className="eyebrow">Usage analytics</p>
+            <h3 className="mt-3 text-lg font-semibold text-fg">API metering</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Metered public API calls in DynamoDB so admins could track quota usage.</p>
+            <details className="project-question"><summary>Which edge case mattered?</summary><p>Customers read hourly and daily totals in their own time zone. A half-hour offset could shift usage into the wrong reporting period.</p></details>
+          </article>
+          <article className="paper-surface p-5">
+            <p className="eyebrow">Permissions</p>
+            <h3 className="mt-3 text-lg font-semibold text-fg">Granular admin access</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Helped teams delegate specific data-management tasks to admins.</p>
+            <details className="project-question"><summary>What changed for admins?</summary><p>Bulk import, export, deletion and integrations each gained their own permission. Companies could grant access to just the operation someone needed.</p></details>
+          </article>
+          <article className="paper-surface p-5">
+            <p className="eyebrow">Data history</p>
+            <h3 className="mt-3 text-lg font-semibold text-fg">Allocation transfer history</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">Kept a lead’s ownership history across web, bulk and API transfers.</p>
+            <details className="project-question"><summary>How did bulk transfers scale?</summary><p>The background archive received a query describing the allocation. This kept large batches of lead records out of the transfer request.</p></details>
+          </article>
+        </div>
+      </section>
 
       <section aria-labelledby="working-stack" className="grid gap-5 border-y border-line py-7 md:grid-cols-[180px_1fr] md:items-start">
         <h2 id="working-stack" className="eyebrow pt-1">Tools in the work</h2>

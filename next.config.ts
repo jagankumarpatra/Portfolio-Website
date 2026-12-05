@@ -4,7 +4,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   distDir: process.env.PORTFOLIO_NEXT_DIST_DIR || ".next",
-  output: "standalone",
+  // Windows local builds use next start. Linux container builds use standalone output.
+  output: process.platform === "win32" ? undefined : "standalone",
   outputFileTracingRoot: process.cwd(),
   async headers() {
     return [

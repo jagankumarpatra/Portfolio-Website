@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Footer />
             <SearchOverlay items={searchItems} />
             <FloatingAIButton hideOnHome />
-            <AIOverlay entries={entries} fallback={site.aiFallback} welcome={site.aiWelcome} />
+            <AIOverlay entries={entries} fallback={site.aiFallback} welcome="Ask about Jagan’s projects, skills or engineering decisions." enableModel={Boolean(process.env.PORTFOLIO_AI_KEY)} />
           </ThemeShell>
         </OverlayProvider>
         <Analytics />

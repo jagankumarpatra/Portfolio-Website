@@ -11,9 +11,9 @@ type Message =
   | { role: "user"; text: string }
   | { role: "bot"; text: string; entry?: QAEntry; note?: string };
 
-type Props = { entries: QAEntry[]; fallback: string; welcome: string };
+type Props = { entries: QAEntry[]; fallback: string; welcome: string; enableModel?: boolean };
 
-export default function AIOverlay({ entries, fallback, welcome }: Props) {
+export default function AIOverlay({ entries, fallback, welcome, enableModel = false }: Props) {
   const { overlay, closeOverlay, pendingQuery, clearPendingQuery } = useOverlay();
   const open = overlay === "ai";
   const [messages, setMessages] = useState<Message[]>([]);
@@ -23,11 +23,14 @@ export default function AIOverlay({ entries, fallback, welcome }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
+  const previousSource = useRef<string | undefined>(undefined);
+  const busy = useRef(false);
+  const [thinking, setThinking] = useState(false);
 
   const ask = useCallback(
-    (raw: string) => {
+    async (raw: string) => {
       const { text } = sanitize(raw);
-      if (!text) return;
+      if (!text || busy.current) return;
       const key = normalize(text).join(" ") || text.toLowerCase();
       let result = cache.current.get(key);
       if (!result) {
@@ -35,20 +38,38 @@ export default function AIOverlay({ entries, fallback, welcome }: Props) {
         cache.current.set(key, result);
       }
       const { shortened } = sanitize(raw);
+      setInput("");
+      setMessages(prev => [...prev, { role: "user", text }]);
+      let reply = result.entry?.answer ?? result.reply ?? fallback;
+      let source = result.entry;
+      if (enableModel) {
+        busy.current = true;
+        setThinking(true);
+        try {
+          const response = await fetch("/api/portfolio-chat", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: text, previousSource: previousSource.current }),
+            signal: AbortSignal.timeout(15000),
+          });
+          const answer = await response.json();
+          const cited = entries.find(entry => entry.id === answer.sourceId);
+          if (cited && typeof answer.answer === "string") { reply = answer.answer; source = cited; }
+        } catch { /* Keep the local answer. */ }
+        finally { busy.current = false; setThinking(false); }
+      }
+      previousSource.current = source?.id;
       trackEvent("ai_query", { matched: result.matched });
       setMessages((prev) => [
         ...prev,
-        { role: "user", text },
         {
           role: "bot",
-          text: result.entry?.answer ?? result.reply ?? fallback,
-          entry: result.entry,
+          text: reply,
+          entry: source,
           note: shortened ? "Question shortened" : undefined,
         },
       ]);
-      setInput("");
     },
-    [entries, fallback],
+    [entries, fallback, enableModel],
   );
 
   // Focus handling, scroll lock, Escape and focus trap.
@@ -160,6 +181,7 @@ export default function AIOverlay({ entries, fallback, welcome }: Props) {
           )}
         </div>
 
+        {thinking && <p role="status" className="px-4 text-sm text-muted">Reading project notes…</p>}
         <form
           className="border-t border-line p-3"
           onSubmit={(e) => {
@@ -181,7 +203,7 @@ export default function AIOverlay({ entries, fallback, welcome }: Props) {
             />
             <button
               type="submit"
-              disabled={empty}
+              disabled={empty || thinking}
               className="button-accent flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold disabled:opacity-40"
             >
               <Send className="h-4 w-4" aria-hidden="true" /> Send

@@ -4,7 +4,6 @@
   "private": true,
   "scripts": {
     "clean": "rimraf .next",
-    "prestart": "npm run clean && npm run build",
     "dev": "next dev",
     "build": "npm run check:content && next build",
     "start": "next start",
